@@ -1,0 +1,83 @@
+{
+  "entities": {
+    "Application": {
+      "title": "Application",
+      "description": "An internship application submitted by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth UID of the applicant."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["submitted", "reviewed", "shortlisted", "rejected"],
+          "description": "The current status of the application."
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "When the application was submitted."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the applicant."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the applicant."
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "WhatsApp number of the applicant."
+        },
+        "linkedin": {
+          "type": "string",
+          "description": "LinkedIn profile URL (optional)."
+        },
+        "college": {
+          "type": "string",
+          "description": "College or University name."
+        },
+        "department": {
+          "type": "string",
+          "description": "Department or major."
+        },
+        "year": {
+          "type": "string",
+          "description": "Current year of study."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Technical", "Operations", "Management"],
+          "description": "The role the applicant is applying for."
+        },
+        "experience": {
+          "type": "map",
+          "description": "Role-specific experience answers."
+        },
+        "behavioral": {
+          "type": "map",
+          "description": "Role-specific behavioral answers."
+        },
+        "competencies": {
+          "type": "map",
+          "description": "Role-specific competency self-assessment (1-5 scale)."
+        },
+        "commitment": {
+          "type": "map",
+          "description": "Commitment and final questions."
+        }
+      },
+      "required": ["userId", "status", "createdAt", "fullName", "email", "whatsapp", "college", "department", "year", "role", "experience", "behavioral", "competencies", "commitment"]
+    }
+  },
+  "firestore": {
+    "/applications/{userId}": {
+      "schema": {
+        "$ref": "Application"
+      },
+      "description": "Stores internship applications. Each user can only submit one application, keyed by their UID."
+    }
+  }
+}

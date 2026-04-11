@@ -1,0 +1,96 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: applications
+    // Document ID: {userId} (matches the user's auth UID)
+    // Fields:
+    //   - userId: string (required, immutable, must match auth.uid)
+    //   - status: string (required, must be 'submitted' on create)
+    //   - createdAt: timestamp (required, immutable)
+    //   - fullName: string (required, size > 0, size < 100)
+    //   - email: string (required, valid email)
+    //   - whatsapp: string (required, size > 0, size < 20)
+    //   - linkedin: string (optional, size < 200)
+    //   - college: string (required, size > 0, size < 150)
+    //   - department: string (required, size > 0, size < 100)
+    //   - year: string (required, size > 0, size < 50)
+    //   - cgpa: number (required, >= 0, <= 100)
+    //   - role: string (required, in ['Technical', 'Operations', 'Management'])
+    //   - experience: map (required)
+    //   - behavioral: map (required)
+    //   - competencies: map (required)
+    //   - commitment: map (required)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email == "mrharisankar78@gmail.com";
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidApplication(data) {
+      let hasRequired = data.keys().hasAll([
+        'userId', 'status', 'createdAt', 'fullName', 'email', 
+        'whatsapp', 'college', 'department', 'year', 
+        'role', 'experience', 'behavioral', 'competencies', 'commitment'
+      ]);
+      
+      let validBasicFields = 
+        data.userId is string && data.userId == request.auth.uid &&
+        data.status is string && data.status == 'submitted' &&
+        data.createdAt is timestamp &&
+        data.fullName is string && data.fullName.size() > 0 && data.fullName.size() < 100 &&
+        isValidEmail(data.email) &&
+        data.whatsapp is string && data.whatsapp.size() > 0 && data.whatsapp.size() < 20 &&
+        (!('linkedin' in data) || data.linkedin == null || (data.linkedin is string && data.linkedin.size() < 200)) &&
+        data.college is string && data.college.size() > 0 && data.college.size() < 150 &&
+        data.department is string && data.department.size() > 0 && data.department.size() < 100 &&
+        data.year is string && data.year.size() > 0 && data.year.size() < 50 &&
+        data.role in ['Technical', 'Operations', 'Management'];
+
+      let validMaps = 
+        data.experience is map &&
+        data.behavioral is map &&
+        data.competencies is map &&
+        data.commitment is map;
+
+      return hasRequired && validBasicFields && validMaps;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /applications/{userId} {
+      // Users can read their own application, admins can read all
+      allow read: if isOwner(userId) || isAdmin();
+      
+      // Users can create their own application if valid
+      allow create: if isOwner(userId) && isValidApplication(request.resource.data);
+      
+      // Users cannot update or delete their application once submitted
+      allow update, delete: if false;
+    }
+  }
+}
