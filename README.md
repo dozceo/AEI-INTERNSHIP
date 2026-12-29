@@ -1,20 +1,18 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# SANKALP internship application portal
 
-# Run and deploy your AI Studio app
+A multi-step application form for internships. Applicants sign in with Google, pick a track (Technical, Operations or Management) and get questions for that track.
 
-This contains everything you need to run your app locally.
+- Seven guided steps, with validation on each
+- Questions that change with the chosen role
+- Submissions stored in Firestore, one per person, locked after sending
 
-View your app in AI Studio: https://ai.studio/apps/4bfad165-2df7-4f01-912c-7c7d90ce23cb
+**Built with:** React, TypeScript, Vite, React Hook Form, Zod, Firebase.
 
-## Run Locally
+## Run locally
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev
+```
 
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+To use your own Firebase project, replace `firebase-applet-config.json` and deploy `firestore.rules`. Change the admin email in the rules too.
